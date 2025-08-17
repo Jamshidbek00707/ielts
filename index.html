@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IELTS Study Planner — Aug 17 to Sep 19</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f172a; /* slate-900 */
+      --card:#111827ee; /* gray-900 */
+      --text:#e5e7eb; /* gray-200 */
+      --muted:#9ca3af; /* gray-400 */
+      --accent:#22d3ee; /* cyan-400 */
+      --accent2:#a78bfa; /* violet-400 */
+      --ok:#34d399; /* green-400 */
+      --warn:#f59e0b; /* amber-500 */
+      --danger:#fb7185; /* rose-400 */
+      --chip:#1f2937; /* gray-800 */
+      --stroke:#334155; /* slate-700 */
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;background:radial-gradient(1200px 700px at 10% -10%, #1e293b 0%, #0b1223 60%, #060a14 100%);font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;color:var(--text)}
+    .container{max-width:1100px;margin:32px auto;padding:0 16px}
+    header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .title{font-size:clamp(20px,3vw,30px);font-weight:800;letter-spacing:.3px;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{background:#0b1223;border:1px solid var(--stroke);color:var(--text);padding:10px 14px;border-radius:14px;font-weight:600;cursor:pointer;transition:.2s}
+    .btn:hover{border-color:var(--accent);box-shadow:0 0 0 3px #22d3ee22}
+    .btn.secondary{background:#0a0f1d}
+    .btn.accent{background:linear-gradient(90deg,#0ea5b7,#6b46c1);border:0}
+    .btn.small{padding:8px 12px;font-size:14px;border-radius:12px}
+    .pill{background:var(--chip);border:1px solid var(--stroke);padding:6px 10px;border-radius:999px;font-size:12px;color:var(--muted)}
+
+    .bar{height:10px;background:#0b1223;border:1px solid var(--stroke);border-radius:999px;overflow:hidden}
+    .bar>span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .35s ease}
+
+    .card{background:linear-gradient(180deg,#0e1529ee, #0a0f1dee);border:1px solid var(--stroke);border-radius:20px;padding:18px}
+    .grid{display:grid;grid-template-columns:1.4fr .8fr;gap:18px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+
+    .dayHeader{display:flex;align-items:center;justify-content:space-between;margin:8px 0 14px 0}
+    .dateBig{font-size:20px;font-weight:700}
+    .nav{display:flex;gap:8px;align-items:center}
+    .nav .btn{padding:8px 10px}
+    select{background:#0b1223;border:1px solid var(--stroke);color:var(--text);padding:10px 12px;border-radius:12px;outline:none}
+
+    .task{display:flex;gap:14px;align-items:flex-start;padding:12px;border:1px solid var(--stroke);border-radius:16px;background:rgba(255,255,255,0.02)}
+    .task + .task{margin-top:10px}
+    .time{font-weight:700;color:#cbd5e1;min-width:110px}
+    .label{font-weight:600}
+    .tag{font-size:11px;padding:4px 8px;border-radius:999px;background:#0b1223;border:1px dashed var(--stroke);color:var(--muted)}
+    .muted{color:var(--muted);font-size:13px}
+    .rightCol{display:flex;flex-direction:column;gap:12px}
+    .list{display:flex;flex-direction:column}
+    .cb{appearance:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--stroke);display:grid;place-content:center;cursor:pointer;transition:.2s;flex-shrink:0;margin-top:1px}
+    .cb:hover{border-color:var(--accent)}
+    .cb:checked{border-color:transparent;background:linear-gradient(135deg,var(--ok),#16a34a)}
+    .cb:checked::after{content:'✓';color:#061014;font-size:14px;font-weight:800}
+
+    .empty{padding:20px;text-align:center;color:var(--muted)}
+    footer{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+
+    .legend{display:flex;gap:6px;flex-wrap:wrap}
+    .legend .pill{border-style:dashed}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="title">IELTS Study Planner · Aug 17 → Sep 19</div>
+        <div class="muted">Start 08:45 · Lunch 45 min · LocalStorage saves your progress</div>
+      </div>
+      <div class="controls">
+        <button class="btn small" id="todayBtn">Today</button>
+        <button class="btn small" id="exportBtn" title="Export your progress as JSON">Export</button>
+        <button class="btn small" id="importBtn" title="Import progress JSON">Import</button>
+        <button class="btn small" id="resetBtn">Reset Day</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div class="dayHeader">
+          <div class="dateBig" id="dateTitle">—</div>
+          <div class="nav">
+            <button class="btn" id="prevDay">◀</button>
+            <select id="dateSelect"></select>
+            <button class="btn" id="nextDay">▶</button>
+          </div>
+        </div>
+
+        <div class="bar" title="Daily progress">
+          <span id="progressFill"></span>
+        </div>
+        <div class="muted" id="progressText" style="margin-top:8px">0% complete</div>
+
+        <div class="list" id="taskList" style="margin-top:16px"></div>
+        <div class="empty" id="emptyMsg" hidden>Outside the study window. Planner covers Aug 17 – Sep 19.</div>
+      </section>
+
+      <aside class="rightCol">
+        <div class="card">
+          <div style="font-weight:800;margin-bottom:8px">Weekly Pattern</div>
+          <div class="legend">
+            <span class="pill">Mon–Fri: Intensive Blocks</span>
+            <span class="pill">Sat: Full Mock Test</span>
+            <span class="pill">Sun: Review & Recovery</span>
+          </div>
+          <ul class="muted" style="margin:12px 0 0 18px;line-height:1.7">
+            <li>Reading focuses on keywords & synonyms</li>
+            <li>Listening: test + transcript review</li>
+            <li>Writing: Task 1 + Task 2 under time</li>
+            <li>Speaking: Part 1/2/3 — record & reflect</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:800;margin-bottom:8px">Quick Actions</div>
+          <div class="controls">
+            <button class="btn secondary" id="markAll">Mark All Done</button>
+            <button class="btn secondary" id="unmarkAll">Unmark All</button>
+          </div>
+          <p class="muted" style="margin-top:10px">Tip: Your completion status is stored in your browser (localStorage) and will persist across refreshes.</p>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:800;margin-bottom:8px">Notes</div>
+          <textarea id="notes" rows="8" placeholder="Write any notes, scores, common mistakes, target vocab..." style="width:100%;background:#0b1223;border:1px solid var(--stroke);color:var(--text);border-radius:12px;padding:12px;resize:vertical"></textarea>
+          <div class="muted" style="margin-top:6px">Notes auto-save per day.</div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      <div class="muted">© 2025 IELTS Planner • Designed for Asia/Tashkent time · Single‑file web app</div>
+      <button class="btn accent" id="installBtn">Install as App</button>
+    </footer>
+  </div>
+
+<script>
+(function(){
+  const START = new Date('2025-08-17T00:00:00');
+  const END = new Date('2025-09-19T23:59:59');
+  const tz = 'Asia/Tashkent';
+
+  // Weekday schedules
+  const weekdayTasks = [
+    ['08:45','09:45','Reading (Passage 1)','core'],
+    ['09:50','10:50','Reading (Passage 2 + 3)','core'],
+    ['10:55','11:40','Review Reading (check answers, synonyms, mistakes)','review'],
+    ['11:40','12:25','Listening full test','core'],
+    ['12:25','13:10','Lunch Break (45 min)','break'],
+    ['13:10','13:50','Listening deep review (with transcript)','review'],
+    ['14:00','15:30','Writing Task 1 + Task 2 (timed)','core'],
+    ['15:30','16:00','Writing corrections & rewriting','review'],
+    ['16:10','16:50','Speaking Part 1 + Part 2','core'],
+    ['17:00','17:30','Speaking Part 3 + record & self-check','core'],
+    ['20:00','20:30','Vocabulary & grammar review (optional)','review']
+  ];
+
+  const saturdayTasks = [
+    ['09:00','12:00','Full IELTS Mock (Listening + Reading)','mock'],
+    ['13:00','15:30','Mock Test — Writing','mock'],
+    ['16:00','17:00','Mock Test — Speaking','mock'],
+    ['20:00','20:30','Review mistakes','review']
+  ];
+
+  const sundayTasks = [
+    ['10:00','11:30','Error correction & review','review'],
+    ['11:45','12:30','Vocabulary notebook revision','review'],
+    ['14:00','15:00','Grammar polishing','review'],
+    ['16:00','17:00','Redo hardest Reading/Listening questions','review']
+  ];
+
+  // DOM refs
+  const dateTitle = document.getElementById('dateTitle');
+  const dateSelect = document.getElementById('dateSelect');
+  const taskList = document.getElementById('taskList');
+  const emptyMsg = document.getElementById('emptyMsg');
+  const progressText = document.getElementById('progressText');
+  const progressFill = document.getElementById('progressFill');
+  const notesEl = document.getElementById('notes');
+
+  const prevBtn = document.getElementById('prevDay');
+  const nextBtn = document.getElementById('nextDay');
+  const todayBtn = document.getElementById('todayBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const markAll = document.getElementById('markAll');
+  const unmarkAll = document.getElementById('unmarkAll');
+  const exportBtn = document.getElementById('exportBtn');
+  const importBtn = document.getElementById('importBtn');
+  const installBtn = document.getElementById('installBtn');
+
+  // Helpers
+  const fmtDate = d => new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric',timeZone:tz}).format(d);
+  const keyFor = d => 'ieltsPlanner:' + d.toISOString().slice(0,10);
+
+  function inRange(d){return d>=START && d<=END}
+
+  function tasksFor(d){
+    const wd = d.getDay(); // 0 Sun, 6 Sat
+    if(wd===6) return saturdayTasks; // Sat
+    if(wd===0) return sundayTasks;  // Sun
+    return weekdayTasks;            // Mon-Fri
+  }
+
+  // Build date list
+  const dates=[];let t=new Date(START);
+  while(t<=END){dates.push(new Date(t));t.setDate(t.getDate()+1)}
+  dates.forEach((d,i)=>{
+    const opt=document.createElement('option');
+    opt.value = d.toISOString().slice(0,10);
+    opt.textContent = new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric'}).format(d);
+    dateSelect.appendChild(opt);
+  });
+
+  let current = new Date();
+  if(!inRange(current)) current = new Date(START);
+  dateSelect.value = current.toISOString().slice(0,10);
+
+  function loadDay(d){
+    dateTitle.textContent = fmtDate(d);
+    const tasks = tasksFor(d);
+    taskList.innerHTML='';
+    emptyMsg.hidden = true;
+
+    const saveKey = keyFor(d);
+    const saved = JSON.parse(localStorage.getItem(saveKey)||'{}');
+
+    tasks.forEach((row, idx)=>{
+      const [from,to,label,type] = row;
+      const id = saveKey+':'+idx;
+      const wrap = document.createElement('div');
+      wrap.className = 'task';
+      const cb = document.createElement('input');
+      cb.type='checkbox';
+      cb.className='cb';
+      cb.checked = !!saved[id];
+      cb.addEventListener('change',()=>{
+        const st = JSON.parse(localStorage.getItem(saveKey)||'{}');
+        st[id] = cb.checked; localStorage.setItem(saveKey, JSON.stringify(st));
+        updateProgress(tasks,d);
+      })
+      const time = document.createElement('div');time.className='time';time.textContent=`${from}–${to}`;
+      const main = document.createElement('div');
+      const title = document.createElement('div');title.className='label';title.textContent = label;
+      const meta = document.createElement('div');meta.className='muted';
+      const tag = document.createElement('span');tag.className='tag';
+      tag.textContent = type;
+      meta.appendChild(tag);
+      main.appendChild(title); main.appendChild(meta);
+      wrap.appendChild(cb); wrap.appendChild(time); wrap.appendChild(main);
+      taskList.appendChild(wrap);
+    });
+
+    // Notes
+    notesEl.value = localStorage.getItem(saveKey+':notes') || '';
+
+    updateProgress(tasks,d);
+  }
+
+  function updateProgress(tasks,d){
+    const saveKey = keyFor(d);
+    const saved = JSON.parse(localStorage.getItem(saveKey)||'{}');
+    const done = tasks.filter((_,i)=> saved[saveKey+':'+i]).length;
+    const pct = Math.round( (done / tasks.length) * 100 );
+    progressFill.style.width = pct+'%';
+    progressText.textContent = `${pct}% complete · ${done}/${tasks.length} tasks`;
+  }
+
+  function go(delta){
+    const idx = dates.findIndex(x=> x.toISOString().slice(0,10)===dateSelect.value);
+    const nextIdx = Math.min(Math.max(0, idx+delta), dates.length-1);
+    const d = dates[nextIdx];
+    dateSelect.value = d.toISOString().slice(0,10);
+    loadDay(d);
+  }
+
+  // Events
+  prevBtn.onclick = ()=>go(-1);
+  nextBtn.onclick = ()=>go(1);
+  todayBtn.onclick = ()=>{ const d = new Date(); if(!inRange(d)) return; dateSelect.value=d.toISOString().slice(0,10); loadDay(d); };
+  dateSelect.onchange = ()=> loadDay(new Date(dateSelect.value+'T00:00:00'));
+  resetBtn.onclick = ()=>{ const d = new Date(dateSelect.value+'T00:00:00'); localStorage.removeItem(keyFor(d)); loadDay(d); };
+  markAll.onclick = ()=>{ const d = new Date(dateSelect.value+'T00:00:00'); const key=keyFor(d); const t=tasksFor(d); const obj={}; t.forEach((_,i)=>obj[key+':'+i]=true); localStorage.setItem(key,JSON.stringify(obj)); loadDay(d); };
+  unmarkAll.onclick = ()=>{ const d = new Date(dateSelect.value+'T00:00:00'); const key=keyFor(d); const t=tasksFor(d); const obj={}; t.forEach((_,i)=>obj[key+':'+i]=false); localStorage.setItem(key,JSON.stringify(obj)); loadDay(d); };
+
+  exportBtn.onclick = ()=>{
+    const payload = {}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('ieltsPlanner:')) payload[k]=localStorage.getItem(k); }
+    const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+    const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ielts_planner_progress.json'; a.click();
+  };
+  importBtn.onclick = ()=>{
+    const inp = document.createElement('input'); inp.type='file'; inp.accept='application/json';
+    inp.onchange = ()=>{
+      const file = inp.files[0]; if(!file) return;
+      const fr = new FileReader(); fr.onload = ()=>{
+        try{ const obj = JSON.parse(fr.result); Object.entries(obj).forEach(([k,v])=> localStorage.setItem(k,v)); loadDay(new Date(dateSelect.value+'T00:00:00')); }
+        catch(e){ alert('Invalid JSON'); }
+      }; fr.readAsText(file);
+    };
+    inp.click();
+  };
+
+  notesEl.addEventListener('input',()=>{
+    const d = new Date(dateSelect.value+'T00:00:00');
+    localStorage.setItem(keyFor(d)+':notes', notesEl.value);
+  });
+
+  // PWA-like install (just prompts to add to home screen on mobile supporting beforeinstallprompt)
+  let deferredPrompt; window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); deferredPrompt = e; installBtn.disabled=false; });
+  installBtn.onclick = async ()=>{ if(deferredPrompt){ deferredPrompt.prompt(); } else { alert('Use your browser\'s "Add to Home Screen" to install.'); } };
+
+  // Init
+  loadDay(new Date(dateSelect.value+'T00:00:00'));
+})();
+</script>
+</body>
+</html>
